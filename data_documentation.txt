@@ -1,0 +1,146 @@
+BCI Handwriting Data Documentation
+==============================
+
+Raw Data (Datasets/)
+-------------------
+Location: handwritingBCIData/Datasets/
+Contains multiple recording sessions organized by date (e.g., t5.2019.05.08/)
+
+1. Session Structure:
+   Each session directory contains:
+   - singleLetters.mat: Individual character writing trials
+   - sentences.mat: Full sentence writing trials
+
+2. Raw Single Letters Data Format:
+   - Neural activity stored in 'neuralActivityCube_[character]' arrays
+   - Data shape: (27, 201, 192)
+     * 27: Number of trials per character
+     * 201: Time points per trial
+     * 192: Neural recording channels
+   - Data type: uint8 (raw neural activity counts)
+   - Available characters:
+     * Letters: a-z
+     * Symbols: greaterThan, comma, apostrophe, tilde, questionMark
+     * Control: doNothing (baseline activity)
+
+3. Additional Metadata:
+   - neuralActivityTimeSeries: Complete neural recordings (336932 time points × 192 channels)
+   - clockTimeSeries: Timing information for the recording
+   - blockNumsTimeSeries: Block numbers for data segmentation
+   - blockList: List of experimental blocks
+   - blockStartDates: Start times for each block
+   - meansPerBlock: Mean activity per block
+   - stdAcrossAllData: Standard deviation across all data
+   - arrayGeometryMap: Neural array electrode mapping
+   - goPeriodOnsetTimeBin: Trial start markers
+   - delayPeriodOnsetTimeBin: Delay period markers
+   - characterCues: Character prompts for each trial
+
+Directory Structure
+------------------
+/handwritingBCIData/
+├── BigramLM/                    # Language model data
+├── Datasets/                    # Raw datasets
+├── RNNTrainingSteps/           # Training data and steps
+    ├── Step1_TimeWarping/      # Time-warped data
+    ├── Step2_HMMLabels/        # Hidden Markov Model labels
+    ├── Step3_SyntheticSentences/
+    ├── Step4_RNNTraining/      # RNN training data
+    ├── Step5_RNNInference/     # RNN inference results
+    ├── Step6_ApplyBigramLM/    # Bigram language model application
+    ├── Step7_GPT2Rescore/      # GPT-2 rescoring results
+    └── bashScratch/            # Shell scripts
+
+Data Format Details
+------------------
+1. Time-Warped Data (Step1_TimeWarping/t5.2019.05.08_warpedCubes.mat)
+   - Contains time-warped neural data for handwritten characters
+   - Format: MATLAB .mat file
+   - Data structure for each character (e.g., 'a', 'b', etc.):
+     * Data array shape: (27, 201, 192)
+       - 27: Number of trials/samples
+       - 201: Number of time points
+       - 192: Number of neural features
+     * Timing information (_T suffix, e.g., 'a_T'):
+       - Shape: (201, 27) 
+       - Contains timing information for each time point and trial
+   - Characters included:
+     * Letters: a-z
+     * Symbols: greaterThan, comma, apostrophe, tilde, questionMark
+   - Values are normalized (typically between -1 and 1)
+
+2. Data Values
+   - Neural features are preprocessed and normalized
+   - May contain NaN values in some trials
+   - Each character has both data and corresponding timing information
+   - Data is organized by individual trials to track multiple attempts at writing each character
+
+Usage Notes
+----------
+1. Each trial represents a separate attempt at writing the character
+2. The timing information (_T) arrays correspond to the temporal aspects of the writing
+3. Data has been preprocessed and time-warped for consistency
+4. NaN values should be handled appropriately in analysis
+5. The 192 neural features represent different neural recording channels/derived features
+
+Directory Contents
+-----------------
+1. BigramLM/: Contains language model data for predicting character sequences
+2. Datasets/: Raw, unprocessed data
+3. RNNTrainingSteps/: Sequential processing stages from raw data to final model
+   - Follows a pipeline from time-warping through to GPT-2 rescoring
+   - Each step builds upon the previous step's outputs
+   - Contains both intermediate and final processed data
+
+Data Visualizations
+
+Neural Spike Analysis
+-------------------
+Spike pattern visualizations have been generated to analyze neural firing patterns:
+
+1. Spike Raster Plots (neural_spikes_[letter]_trial_1.png):
+   - Shows individual spikes for each neural channel
+   - X-axis: Time points during the trial
+   - Y-axis: Channel number
+   - Each vertical line represents a detected spike
+   - Reveals temporal patterns of neural firing
+
+2. Population Firing Rate:
+   - Shows average activity across all channels
+   - Reveals overall temporal dynamics of neural population
+   - Helps identify periods of high/low activity
+
+3. Channel-wise Firing Rate Heatmap:
+   - Detailed view of activity across all channels
+   - Color intensity represents firing rate
+   - Shows spatial patterns across neural array
+
+4. Letter Comparison (firing_rate_comparison.png):
+   - Compares firing rates between different letters
+   - Shows how neural activity patterns differ between characters
+   - Helps identify character-specific neural signatures
+
+General Data Visualizations
+-----------------
+Several visualizations have been generated to help understand the neural activity patterns:
+
+1. Single Trial Analysis (neural_activity_[letter]_trial_1.png):
+   - Raw vs Processed Neural Activity Heatmaps:
+     * X-axis: Time points (1-201)
+     * Y-axis: Neural channels (1-192)
+     * Color intensity: Activity level (raw counts or normalized values)
+   - Channel Time Series:
+     * Shows activity evolution for selected channels
+     * Demonstrates the effect of preprocessing/normalization
+
+2. Average Activity Patterns (average_activity_comparison.png):
+   - Compares mean neural activity across different letters
+   - Highlights distinct patterns associated with different characters
+   - Shows consistent temporal structure across trials
+
+3. Temporal Evolution (temporal_evolution.png):
+   - Traces average activity over time for different letters
+   - Shows temporal dynamics of neural response during writing
+   - Helps identify key temporal features in the data
+
+Note: This documentation focuses on the time-warped data format as shown in the provided example. Additional documentation may be needed for other data formats in different directories.
